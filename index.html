@@ -28,6 +28,11 @@ body{font-size:14px}h1{letter-spacing:.08em}h1 small{font:12px system-ui;letter-
 .map-label{pointer-events:none;paint-order:stroke;stroke:#293b34;stroke-linejoin:round;fill:#f2e7ca;font-family:Georgia,serif}
 .district{cursor:pointer}.district text{paint-order:stroke;stroke:#e2d1ab;stroke-width:4;stroke-linejoin:round;fill:#362e21;font-size:15px;font-weight:600}
 .district:focus circle,.district:hover circle{fill:#f3d480;stroke-width:3}
+#notice{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+#flood-notice{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.river-options{display:grid;gap:10px;margin-top:12px}
+.river-option{border-top:1px solid var(--line);padding-top:8px}
+.river-option p{margin:2px 0 6px;overflow-wrap:anywhere}
 .crisis{border-left:2px solid #bd9264;padding-left:9px;margin:10px 0}
 @media(max-width:720px){#board{grid-template-columns:1fr}#world{min-height:340px}#panel{border-left:0}#tabs button{padding:7px 9px}}
 </style>
@@ -433,9 +438,9 @@ body{font-size:14px}h1{letter-spacing:.08em}h1 small{font:12px system-ui;letter-
 </svg>
 <span id="map-caption"></span>
 </div>
-<aside id="panel" aria-label="国家操作面板"></aside>
+<aside id="panel" tabindex="-1" aria-label="国家操作面板"></aside>
 </main>
-<footer id="notice" role="status"></footer>
+<footer id="notice"><span id="notice-text" role="status"></span><span id="flood-notice" hidden><span>三汊地洪灾</span> <button id="handle-flood">处理洪水</button></span></footer>
 <dialog id="start">
 <h2>选择开局国家</h2>
 <label>开局时代<select id="opening"><option value="0">城邦纪 · 公元 47 年</option><option value="1">海陆纪 · 公元 320 年</option><option value="2">工业纪 · 公元 823 年</option><option value="3">行星纪 · 公元 1480 年</option><option value="4">轨道纪 · 公元 1890 年</option><option value="5">星际纪 · 公元 2230 年</option></select></label>
@@ -560,7 +565,7 @@ function persist(){
  if(!state)return;
  try{localStorage.setItem(store,JSON.stringify({state,archive,serial:branchSerial}));}catch{}
 }
-function report(text){id('notice').textContent=text;}
+function report(text){id('notice-text').textContent=text;}
 function record(text){state.log.unshift(state.year+' 年 · '+text);state.log=state.log.slice(0,24);report(text);}
 function checkpoint(label){
  archive.unshift({label,branch:state.branch,year:state.year,data:copy(state)});
@@ -583,6 +588,13 @@ function river(){
  return state.river??={stage:'normal',due:(state.eraYear??state.year)+5,price:100};
 }
 function riverRelevant(){return [0,1,2].includes(state.player);}
+const riverPlans={
+ detour:{name:'临时绕航',cost:10,price:122,years:0},
+ deal:{name:'共管备用码头',cost:16,price:108,years:0,relation:42},
+ build:{name:'建设西岸港',cost:32,price:127,years:2,completedPrice:95}
+};
+const riverPartner=()=>state.player===1?0:1;
+const floodPending=()=>riverRelevant()&&['flood','detour'].includes(river().stage);
 const riverEffects={normal:0,flood:-5,detour:-2,agreement:2,works:-3,harbor:4};
 function riverTick(){
  if(!riverRelevant()||state.era>2)return;
@@ -591,7 +603,7 @@ function riverTick(){
   r.stage='flood';r.price=148;
   record('三汊地洪水冲断旧渡。西岸粮市跳价，渡工会发来求助。');
  }else if(r.stage==='works'&&state.year>=r.due){
-  r.stage='harbor';r.price=95;
+  r.stage='harbor';r.price=riverPlans.build.completedPrice;
   record('西岸新港竣工。粮船开始靠泊，旧渡改为本地客运。');
  }
 }
@@ -609,7 +621,7 @@ function income(){
  const p=player(), projects=Object.values(state.projects).filter(project=>project.ready);
  return fmt(p.base*(p.tax/12)+(state.market||0)+(riverRelevant()?(riverEffects[river().stage]||0):0)+projects.reduce((sum,project)=>sum+project.level*1.4,0)
   +state.routes.reduce((sum,route)=>sum+route.profit,0)
-  +Object.values(state.treaties).filter(type=>type==='通商').length*3
+  +Object.values(state.treaties).filter(type=>type==='通商'||type==='同盟').length*3
   +spaceSites.reduce((sum,site)=>sum+(state.stations?.[site.name]==='运营'?site.income:0),0));
 }
 function expense(){const p=player();return p.education+p.research+p.defense+Math.floor(p.force/12);}
@@ -703,13 +715,21 @@ function dropdown(field, options, active){
 }
 function riverPanel(){
  const r=river(), stateNames={normal:'旧渡正常通航',flood:'旧渡冲毁，粮船停航',detour:'粮船经芦汊村绕行',agreement:'石门备用码头联合运营',works:'西岸新港施工中',harbor:'西岸新港已通航'};
- const options=['flood','detour'].includes(r.stage);
+ const partner=riverPartner(), relation=state.relations[partner];
+ const plans=Object.entries(riverPlans).map(([key,plan])=>{
+  const relationBlocked=plan.relation!==undefined&&relation<plan.relation;
+  const active=key==='detour'&&r.stage==='detour';
+  const requirements='国库至少 '+plan.cost+' 银'+(plan.relation!==undefined?' · '+nations[partner].name+'关系 '+relation+' / '+plan.relation:'');
+  const effect=plan.years?r.price+' → '+plan.price+'（施工）→ '+plan.completedPrice+'（竣工）':r.price+' → '+plan.price;
+  return '<section class="river-option"><strong>'+plan.name+'</strong><p>费用 '+plan.cost+' 银 · 工期 '+(plan.years?plan.years+' 年':'即时')+'</p>'+
+   '<p>粮价指数 '+effect+'</p><p>门槛：'+requirements+'</p><div class="flex">'+
+   button(active?'绕航已启用':plan.name,'river-'+key,state.lost||active||relationBlocked||player().money<plan.cost)+
+   (relationBlocked?button('前往'+nations[partner].name+'外交','river-diplomacy',state.lost):'')+'</div></section>';
+ }).join('');
  return '<div class="crisis"><strong>三汊地渡运</strong><p>'+stateNames[r.stage]+'</p>'+
   summary([['西岸粮价指数',r.price],['沿河年收入变化',riverEffects[r.stage]+' 银']])+
   (r.stage==='works'?'<p>预计 '+r.due+' 年竣工。</p>':'')+
-  (options&&riverRelevant()?'<div class="flex">'+button('临时绕航 · 10 银','river-detour',state.lost||r.stage==='detour'||player().money<10)+
-   button('向邻城提议共管 · 16 银','river-deal',state.lost||player().money<16)+
-   button('建设西岸港 · 32 银','river-build',state.lost||player().money<32)+'</div>':'')+'</div>';
+  (floodPending()?'<div class="river-options">'+plans+'</div>':'')+'</div>';
 }
 function showPanel(){
  const p=player(), e=stage(), r=requirements(), other=nations[opponent], disabled=state.lost;
@@ -868,7 +888,16 @@ function render(){
  id('step').disabled=state.lost;id('play').disabled=state.lost;
  id('orbit-tab').hidden=state.era<4;
  document.querySelectorAll('[data-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.tab===tab)));
+ id('flood-notice').hidden=!floodPending();
  showPanel();drawMap();
+}
+function openFlood(){
+ selected=null;
+ selectedCity=null;
+ district=districts.find(place=>place.name==='旧渡口');
+ zoom='city';tab='地区';
+ render();
+ id('panel').focus?.();
 }
 function actions(action){
  const p=player();
@@ -882,18 +911,21 @@ function actions(action){
  else if(action==='route-tab'){tab='航运';if(zoom==='city')zoom='global';}
  else if(action==='enter-city'){zoom='city';tab='地区';}
  else if(action==='river-view'){selected=null;selectedCity=cities.find(city=>city[0]==='三汊地');zoom='local';tab='地区';}
- else if(action.startsWith('river-')&&riverRelevant()&&['flood','detour'].includes(river().stage)){
-  const r=river(), partner=state.player===1?0:1;
-  if(action==='river-detour'&&r.stage==='flood'&&cost(10)){
-   r.stage='detour';r.price=122;record('芦汊村开放临时泊位，粮船开始绕行。渡工会要求优先安排粮船。');
+ else if(action==='river-diplomacy'&&floodPending()){
+  opponent=riverPartner();tab='外交';render();id('panel').focus?.();return;
+ }
+ else if(action.startsWith('river-')&&floodPending()){
+  const r=river(), partner=riverPartner();
+  if(action==='river-detour'&&r.stage==='flood'&&cost(riverPlans.detour.cost)){
+   r.stage='detour';r.price=riverPlans.detour.price;record('芦汊村开放临时泊位，粮船开始绕行。渡工会要求优先安排粮船。');
   }
   if(action==='river-deal'){
-   if(state.relations[partner]<42){report(nations[partner].name+'要求先改善双边关系。达到 42 后可以重开谈判。');return;}
-   if(!cost(16))return;
-   r.stage='agreement';r.price=108;record('双方共管备用码头，并分摊维护费。粮市恢复供货。');
+   if(state.relations[partner]<riverPlans.deal.relation)return;
+   if(!cost(riverPlans.deal.cost))return;
+   r.stage='agreement';r.price=riverPlans.deal.price;record('双方共管备用码头，并分摊维护费。粮市恢复供货。');
   }
-  if(action==='river-build'&&cost(32)){
-   r.stage='works';r.due=state.year+2;r.price=127;record('西岸港开工。仓储和泊位将在两年后投入使用。');
+  if(action==='river-build'&&cost(riverPlans.build.cost)){
+   r.stage='works';r.due=state.year+riverPlans.build.years;r.price=riverPlans.build.price;record('西岸港开工。仓储和泊位将在两年后投入使用。');
   }
  }
  else if(state.lost)return;
@@ -955,6 +987,7 @@ id('panel').onchange=event=>{
  if(option&&Object.hasOwn(draft,option)){draft[option]=value;render();}
 };
 id('new-game').onclick=()=>{pause();id('cancel-start').hidden=!state;id('start').showModal();};
+id('handle-flood').onclick=openFlood;
 id('play').onclick=play;id('step').onclick=tick;
 id('speed').onchange=()=>{if(timer){pause();play();}};
 id('starts').innerHTML=nations.map((n,i)=>'<button data-country="'+i+'"><strong>'+n.name+'</strong><small>首府 '+n.capital+' · '+regimes[n.regime]+'</small><small>'+n.bio+'</small></button>').join('');
