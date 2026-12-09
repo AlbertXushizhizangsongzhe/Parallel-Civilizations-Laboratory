@@ -7,19 +7,42 @@
 :root{color-scheme:dark;--bg:#141d1b;--panel:#202c27;--line:#526055;--text:#eee8d7;--muted:#c0cab9;--accent:#ddc38b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui}button,select,input{font:inherit}button,select{color:inherit;background:#303d33;border:1px solid #69796b;border-radius:3px;padding:6px 10px}button{cursor:pointer}button:hover{border-color:var(--accent)}button[aria-pressed=true],button.major{background:var(--accent);color:#1b251d}button:disabled{opacity:.46;cursor:default}h1,h2,h3,p{margin:0 0 9px}h1,h2{font-family:Georgia,serif;font-weight:500}h1{font-size:22px;margin:0}h2{font-size:21px}label{display:grid;gap:4px;margin:11px 0}small,.muted{color:var(--muted)}hr{border:0;border-top:1px solid var(--line);margin:16px 0}.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--line);background:#222d27}.bar h1{margin-right:auto}.bar select{max-width:175px}#stats{display:flex;gap:16px;flex-wrap:wrap}#board{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:590px}#stage{position:relative;background:#27444d;min-width:0;display:flex;flex-direction:column}#world{display:block;width:100%;height:auto;flex:1;min-height:410px}#map-caption{position:absolute;bottom:10px;left:12px;background:#142b2de8;padding:4px 8px;pointer-events:none}#panel{padding:16px;background:var(--panel);border-left:1px solid var(--line)}.flex{display:flex;gap:7px;flex-wrap:wrap}.summary{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:10px 0}.summary dt{color:var(--muted)}.summary dd{margin:0}#notice{padding:8px 14px;min-height:40px;color:#ead4a6;background:#26332b;border-bottom:1px solid var(--line)}.log{padding-left:19px}.log li{margin:5px 0}.ports text,.map-name{paint-order:stroke;stroke:#243832;stroke-width:3px;fill:#fff2d9}.province{cursor:pointer}.province:hover{filter:brightness(1.24)}.province.selected{stroke:#fff1ae;stroke-width:2}.ports{cursor:pointer}dialog{max-width:min(690px,94vw);color:var(--text);background:var(--panel);border:1px solid #819180;padding:20px;border-radius:6px}dialog::backdrop{background:#101a18b8}.starts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.starts button{text-align:left}.starts small{display:block}.subhead{border-top:1px solid var(--line);padding-top:10px;margin-top:14px}[hidden]{display:none!important}
 @media(max-width:720px){#board{grid-template-columns:1fr}#world{min-height:310px}#panel{border-left:0;border-top:1px solid var(--line)}.bar{padding:7px}.bar h1{flex-basis:100%}}
+
+:root{--bg:#242825;--panel:#282d26;--line:#575a4a;--text:#efe8d0;--muted:#bfbca8;--accent:#d5be82}
+body{font-size:14px}h1{letter-spacing:.08em}h1 small{font:12px system-ui;letter-spacing:.05em;margin-left:10px}
+.bar{background:#2b2e26;padding:7px 12px;gap:5px 8px}
+.bar button{background:transparent;border-color:#646352;border-radius:1px}
+.bar button[aria-pressed=true]{color:#f4e8c5;background:#4a4735;border-color:#af9b66}
+#tabs{gap:0;padding:0 9px;background:#292d25}
+#tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:9px 12px}
+#tabs button[aria-pressed=true]{background:#373a2f;border-bottom-color:#d5be82}
+#stats{font-size:13px;font-variant-numeric:tabular-nums;padding-block:6px;background:#35352a}
+#stats span{border-left:1px solid #66614e;padding-left:10px}
+#board{grid-template-columns:minmax(0,1fr) 305px;min-height:530px}
+#stage{border-bottom:1px solid var(--line)}#stage .bar{background:#232c28}
+#world{min-height:470px}
+#panel{padding:14px 16px}#panel h2{border-bottom:1px solid #555746;padding-bottom:8px;letter-spacing:.1em}
+#panel button{border-radius:1px;background:#393e32}
+#notice{background:#302e24;border-bottom:0;border-top:1px solid var(--line)}
+#map-caption{border:1px solid #66705c;border-radius:1px;color:#eee8d2;font-size:12px}
+.map-label{pointer-events:none;paint-order:stroke;stroke:#293b34;stroke-linejoin:round;fill:#f2e7ca;font-family:Georgia,serif}
+.district{cursor:pointer}.district text{paint-order:stroke;stroke:#e2d1ab;stroke-width:4;stroke-linejoin:round;fill:#362e21;font-size:15px;font-weight:600}
+.district:focus circle,.district:hover circle{fill:#f3d480;stroke-width:3}
+.crisis{border-left:2px solid #bd9264;padding-left:9px;margin:10px 0}
+@media(max-width:720px){#board{grid-template-columns:1fr}#world{min-height:340px}#panel{border-left:0}#tabs button{padding:7px 9px}}
 </style>
 <header class="bar">
-<h1>平行文明实验室</h1>
+<h1>平行文明实验室 <small>伊澜星战略图</small></h1>
 <button id="play">▶ 运行</button><button id="step">推进一年</button>
 <select id="speed" aria-label="时间速度"><option value="1500">常速</option><option value="550">快速</option><option value="250">极速</option></select>
 <button id="new-game">选择国家</button>
 </header>
 <div class="bar" id="stats" aria-label="国家状态"></div>
 <nav class="bar" aria-label="国家面板" id="tabs"></nav>
-<div id="notice" role="status"></div>
+
 <main id="board">
 <div id="stage">
-<nav class="bar" aria-label="地图视角"><button data-zoom="global">全球</button><button data-zoom="continent">大陆</button><button data-zoom="local">地方</button><button id="terrain">地形</button><button data-tab="航运">规划航线</button><button id="orbit-tab" data-tab="轨道" hidden>轨道地图</button></nav>
+<nav class="bar" aria-label="地图视角"><button data-zoom="global">全球</button><button data-zoom="continent">大陆</button><button data-zoom="local">地方</button><button data-zoom="city">河湾城区</button><button id="terrain">地形</button><button data-tab="航运">规划航线</button><button id="orbit-tab" data-tab="轨道" hidden>轨道地图</button></nav>
 <svg id="world" viewBox="0 0 1000 540" aria-label="三块大陆、双河流域和港口">
 <defs>
 <pattern id="pa-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#567074" stroke-width=".55" opacity=".5"/></pattern>
@@ -353,7 +376,7 @@
 <polygon points="710.75,460.24 728.68,512.06 730.84,540.00 684.46,540.00 695.14,460.41" fill="#7e9a85"/>
 <polygon points="728.68,512.06 710.75,460.24 720.46,453.65 730.29,457.87" fill="#7e9a85"/>
 <polygon points="791.49,540.00 730.84,540.00 728.68,512.06 730.29,457.87 732.63,456.40 760.37,459.80 771.11,474.43" fill="#a49b76"/></g>
-<g opacity=".23" filter="url(#pa-texture)" pointer-events="none"><rect width="1000" height="540" fill="#ddd3ab"/></g>
+<path id="pa-country-borders" fill="none" stroke="#4c4836" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" pointer-events="none"/><g opacity=".23" filter="url(#pa-texture)" pointer-events="none"><rect width="1000" height="540" fill="#ddd3ab"/></g>
 <g fill="none" stroke="#ddd4a5" stroke-width=".8" opacity=".58">
 <path d="M83 165 Q117 105 162 89 T260 88 M91 169 Q123 112 169 95 T257 96 M100 172 Q131 119 177 104 T254 104 M109 177 Q143 124 183 112 T251 113"/>
 <path d="M575 134 Q637 77 704 92 T821 110 M583 137 Q637 85 704 98 T815 117 M593 141 Q643 92 704 105 T811 123"/>
@@ -366,7 +389,7 @@
 <text x="171" y="121" font-size="18">西大陆</text><text x="717" y="132" font-size="18">东大陆</text><text x="675" y="378" font-size="18">南陆</text><text x="463" y="265" font-size="14" fill="#cbd9d5" stroke="#27444d">长风洋</text>
 </g>
 <g id="pa-route-lines" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
-<g id="pa-cities"></g>
+<g id="pa-regions"></g><g id="pa-cities"></g>
 </g><g id="pa-space" hidden>
 <rect width="1000" height="540" fill="#172832"/>
 <g fill="none" stroke="#628082" opacity=".65">
@@ -377,11 +400,42 @@
 <circle cx="220" cy="280" r="58" fill="#528e89"/><path d="M174 304Q206 232 263 251Q211 245 207 323Z" fill="#a9ac77"/>
 <circle cx="330" cy="148" r="7" fill="#e8c98a"/><circle cx="610" cy="333" r="27" fill="#b8b9ad"/><circle cx="810" cy="111" r="9" fill="#dbc38f"/>
 <g fill="#f2ecd8" font-size="18"><text x="173" y="365">伊澜星</text><text x="346" y="153">近地空间站</text><text x="646" y="339">银汐月面基地</text><text x="829" y="117">远帆前哨</text></g>
-</g></svg>
+</g><g id="pa-city-plan" hidden>
+<defs>
+ <pattern id="city-fields" width="12" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-21)"><path d="M0 2H12 M0 6H12" stroke="#858157" stroke-width=".8"/></pattern>
+ <pattern id="city-houses" width="22" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><path d="M2 3h7v5H2z M13 6h6v8h-6z M4 12h5v4H4z" fill="#9f8a6b" stroke="#655940" stroke-width=".6"/></pattern>
+</defs>
+<rect width="760" height="510" fill="#b4ad7e"/>
+<path d="M0 0H244L217 89 163 120 138 232 0 269Z M544 330L760 321V510H407L431 437Z M22 364L197 328 272 510H0Z" fill="#a49b68"/>
+<path d="M0 0H244L217 89 163 120 138 232 0 269Z M544 330L760 321V510H407L431 437Z M22 364L197 328 272 510H0Z" fill="url(#city-fields)"/>
+<path d="M434 -12C301 101 347 163 467 201S547 301 439 357 322 462 366 529" fill="none" stroke="#8b987a" stroke-width="97"/>
+<path d="M434 -12C301 101 347 163 467 201S547 301 439 357 322 462 366 529" fill="none" stroke="#5d827e" stroke-width="73"/>
+<path d="M434 -12C301 101 347 163 467 201S547 301 439 357 322 462 366 529" fill="none" stroke="#93a99a" stroke-width="1" stroke-dasharray="9 16"/>
+<g fill="#c6b695" stroke="#918263" stroke-width="1.4">
+ <path d="M185 130L222 108 295 116 309 162 276 194 187 181Z"/>
+ <path d="M112 248L169 214 249 220 270 291 202 331 125 313Z"/>
+ <path d="M284 216L346 207 399 236 424 278 371 316 302 291Z"/>
+ <path d="M534 160L592 146 654 183 650 244 559 255 516 222Z"/>
+ <path d="M520 298L616 277 676 300 660 348 553 358Z"/>
+</g>
+<path d="M185 130L222 108 295 116 309 162 276 194 187 181Z M112 248L169 214 249 220 270 291 202 331 125 313Z M284 216L346 207 399 236 424 278 371 316 302 291Z M534 160L592 146 654 183 650 244 559 255 516 222Z M520 298L616 277 676 300 660 348 553 358Z" fill="url(#city-houses)"/>
+<g fill="none" stroke-linecap="round">
+ <path d="M4 302Q105 327 209 272T337 265L442 263 545 215 751 192 M219 51L236 151 209 272 237 382 246 506 M337 265L288 344 296 442 M545 215L575 315 630 422" stroke="#786949" stroke-width="8"/>
+ <path d="M4 302Q105 327 209 272T337 265L442 263 545 215 751 192 M219 51L236 151 209 272 237 382 246 506 M337 265L288 344 296 442 M545 215L575 315 630 422" stroke="#d5c29a" stroke-width="4"/>
+</g>
+<g fill="#746149" stroke="#4e5544" stroke-width="1"><path d="M389 176l45 16-4 10-43-17z M509 252l40-2v10l-41 3z M463 327l54-20 4 11-53 18z"/></g>
+<g id="city-new-harbor" hidden><path d="M328 339l43 19-9 14-42-19z M316 359l40 17-7 13-40-17z" fill="#65523b"/><path d="M289 324h25v16h-25z M289 347h21v15h-21z" fill="#a56d51" stroke="#6f573c"/></g>
+<g id="city-ferry-damage" hidden><path d="M402 258l17 13m-17 0 17-13" stroke="#8d382a" stroke-width="4"/></g>
+<g id="city-boat" fill="#d6c9a4" stroke="#385450" stroke-width="2"><path d="M-10 0Q0-7 10 0Q0 7-10 0Z"/></g>
+<g id="pa-districts"></g>
+<g fill="#434d42" font-size="13" font-family="serif" letter-spacing="3"><text x="19" y="28">河湾城　城区测绘图</text><text x="645" y="491">双河水系</text></g>
+</g>
+</svg>
 <span id="map-caption"></span>
 </div>
 <aside id="panel" aria-label="国家操作面板"></aside>
 </main>
+<footer id="notice" role="status"></footer>
 <dialog id="start">
 <h2>选择开局国家</h2>
 <label>开局时代<select id="opening"><option value="0">城邦纪 · 公元 47 年</option><option value="1">海陆纪 · 公元 320 年</option><option value="2">工业纪 · 公元 823 年</option><option value="3">行星纪 · 公元 1480 年</option><option value="4">轨道纪 · 公元 1890 年</option><option value="5">星际纪 · 公元 2230 年</option></select></label>
@@ -409,7 +463,13 @@ const cities = [
  ['南灯',594,381,5,'首府 · 海峡港',1],['青苑',695,445,5,'内陆市 · 林业与粮田'],
  ['湍桥',189,153,0,'河谷市 · 商路与税站'],['雾镇',105,229,1,'山麓市 · 采石工坊'],
  ['双河水闸',214,153,0,'水利设施 · 农田供水'],['石门学馆',140,138,1,'教育设施 · 工程人才'],
- ['南灯林场',680,427,5,'生产设施 · 木材供应']
+ ['南灯林场',680,427,5,'生产设施 · 木材供应'],
+ ['三汊地',198,146,0,'边境湿地 · 河湾与石门共同依赖的渡运走廊'],
+ ['芦汊村',207,163,0,'湾岔村落 · 备用泊位与芦苇田'],
+ ['北隘关',119,151,1,'山口关镇 · 陆路绕行的关卡'],
+ ['白芦集',254,198,2,'湿地集镇 · 河运补给'],
+ ['盐风堤',256,235,0,'海岸设施 · 潮水防护'],
+ ['灰帆屿',481,340,2,'外洋岛屿 · 淡水补给']
 ];
 const eras = [
  {name:'城邦纪',year:47,tech:'基础工程',arms:'制式卫队',policies:['河谷灌溉','市集整顿','工匠学馆'],stories:['上游水权争议','河谷收成恢复']},
@@ -421,6 +481,27 @@ const eras = [
 ];
 const regimes=['王政','议会共和','地区邦联'];
 const tabs=['国策','政治','政体','经济','教育','科技','外交','军事','地区','航运','历史'];
+const regions=[
+ {name:'断脊山口',x:115,y:139,continent:0},
+ {name:'双河谷地',x:227,y:128,continent:0},
+ {name:'三汊地',x:190,y:139,continent:0,local:true},
+ {name:'白芦湿地',x:269,y:185,continent:0},
+ {name:'盐风海岸',x:258,y:236,continent:0,local:true},
+ {name:'长风群岛',x:436,y:292,continent:0},
+ {name:'青铜湾',x:622,y:208,continent:1},
+ {name:'晨岭台地',x:795,y:103,continent:1},
+ {name:'南灯海峡',x:565,y:409,continent:2},
+ {name:'青苑林带',x:709,y:429,continent:2}
+];
+const districts=[
+ {name:'工学院',x:248,y:146,body:'教授测绘、水利和工坊管理。教育预算逐年转化为这里培养的人才。'},
+ {name:'西岸粮市',x:189,y:264,body:'粮船卸货后会先送到这里。粮价跟着渡口和仓库的状态变化。'},
+ {name:'议事厅',x:327,y:235,body:'地方议会会在这里听取商会、渡工和堤外住户的意见。'},
+ {name:'旧渡口',x:429,y:257,body:'渡工会经营这处过河点。三汊地受灾时，粮船会在这里积压。'},
+ {name:'堤外坊',x:593,y:207,body:'住着搬运工、造船匠和他们的家人。码头迁建会改变这里的客流。'},
+ {name:'西岸港址',x:291,y:347,body:'下游有深水泊位。扩建后能把粮船和仓库迁到这里。'},
+ {name:'芦汊泊位',x:540,y:319,body:'原本只停小渔船，紧急时可临时卸粮。'}
+];
 const provinceNames=['苇原','铜脊','澄水','木湾','长砾','雁滩','北坡','赤岭','静泊','明泽','岩口','青岬','风田','槐岸','星津','白湖','沙门','鹭谷','藤丘','雪台'];
 const map=id('world'), land=[...id('pa-provinces').children];
 const ports=cities.filter(city=>city[5]);
@@ -444,8 +525,22 @@ const provinceInfo=land.map((shape,i)=>{
  const candidates=area===0?[0,1,2]:area===1?[3,4]:[5];
  let owner=candidates.reduce((best,n)=>Math.hypot(x-nations[n].x,y-nations[n].y)<Math.hypot(x-nations[best].x,y-nations[best].y)?n:best);
  if(x>380&&x<500&&y>275)owner=2;
- return {i,x,y,owner,name:provinceNames[i%provinceNames.length]+'省 '+String(i+1).padStart(3,'0'),resource:['粮食','木材','矿产','手工业'][i%4],population:700+(i*317)%4700};
+ const region=regions.reduce((best,item)=>Math.hypot(x-item.x,y-item.y)<Math.hypot(x-best.x,y-best.y)?item:best);
+ return {i,x,y,owner,region:region.name,name:provinceNames[i%provinceNames.length]+'省 · '+String(i+1).padStart(3,'0'),resource:['粮食','木材','矿产','手工业'][i%4],population:700+(i*317)%4700};
 });
+const edges=new Map();
+const borderLines=[];
+land.forEach((shape,i)=>{
+ const points=shape.getAttribute('points').split(' ');
+ points.forEach((a,j)=>{
+  const b=points[(j+1)%points.length], key=a<b?a+' '+b:b+' '+a;
+  const neighbor=edges.get(key);
+  if(neighbor===undefined)edges.set(key,provinceInfo[i].owner);
+  else if(neighbor!==provinceInfo[i].owner)borderLines.push('M'+a+'L'+b);
+ });
+});
+id('pa-country-borders').setAttribute('d',borderLines.join(' '));
+let district=null;
 let state=null, tab='国策', zoom='global', terrain=false, selected=null, selectedCity=null, timer=0, opponent=1;
 let draft={from:'',via:'',to:'',cargo:'粮食'}, archive=[], branchSerial=1;
 const spaceSites=[
@@ -479,10 +574,26 @@ function start(country,era){
    education:7,research:7,defense:5,tax:12,approval:65-i*2,autonomy:35,regime:n.regime,
    industry:1+era,force:12+era*5,knowledge:0,level:0,adopted:0,policy:0,progress:0,mandates:0})),
   relations:nations.map((_,i)=>i===country?100:25+(i*13+country*7)%26),
-  treaties:{}, routes:[], projects:{}, stations:{}, log:[], wars:{}, market:0, lost:false};
+  treaties:{}, routes:[], projects:{}, stations:{}, log:[], wars:{}, market:0, river:{stage:'normal',due:opening.year+5,price:100}, lost:false};
  opponent=(country+1)%nations.length;
- tab='国策';zoom='global';selected=null;selectedCity=null;draft={from:'',via:'',to:'',cargo:'粮食'};
+ tab='国策';zoom='global';selected=null;selectedCity=null;district=null;draft={from:'',via:'',to:'',cargo:'粮食'};
  checkpoint('开局');record('开始执政 · '+nat().name);persist();render();
+}
+function river(){
+ return state.river??={stage:'normal',due:(state.eraYear??state.year)+5,price:100};
+}
+function riverRelevant(){return [0,1,2].includes(state.player);}
+const riverEffects={normal:0,flood:-5,detour:-2,agreement:2,works:-3,harbor:4};
+function riverTick(){
+ if(!riverRelevant()||state.era>2)return;
+ const r=river();
+ if(r.stage==='normal'&&state.year>=r.due){
+  r.stage='flood';r.price=148;
+  record('三汊地洪水冲断旧渡。西岸粮市跳价，渡工会发来求助。');
+ }else if(r.stage==='works'&&state.year>=r.due){
+  r.stage='harbor';r.price=95;
+  record('西岸新港竣工。粮船开始靠泊，旧渡改为本地客运。');
+ }
 }
 const player=()=>state.country[state.player];
 function approved(min){return player().approval>=min;}
@@ -496,7 +607,7 @@ function requirements(){
 }
 function income(){
  const p=player(), projects=Object.values(state.projects).filter(project=>project.ready);
- return fmt(p.base*(p.tax/12)+(state.market||0)+projects.reduce((sum,project)=>sum+project.level*1.4,0)
+ return fmt(p.base*(p.tax/12)+(state.market||0)+(riverRelevant()?(riverEffects[river().stage]||0):0)+projects.reduce((sum,project)=>sum+project.level*1.4,0)
   +state.routes.reduce((sum,route)=>sum+route.profit,0)
   +Object.values(state.treaties).filter(type=>type==='通商').length*3
   +spaceSites.reduce((sum,site)=>sum+(state.stations?.[site.name]==='运营'?site.income:0),0));
@@ -505,6 +616,7 @@ function expense(){const p=player();return p.education+p.research+p.defense+Math
 function tick(){
  if(!state||state.lost)return;
  state.year++;
+ riverTick();
  const p=player(), net=income()-expense();
  p.money=fmt(p.money+net);
  if(p.money<0){
@@ -569,15 +681,15 @@ function routeQuote(){
   profit:fmt((draft.cargo==='器材'?3:2)+distance/230-(names.length-2)*.5),denied:denied?.[0],domestic};
 }
 function pickCity(city){
- selectedCity=city;
+ district=null;selected=null;selectedCity=city;
  if(tab==='航运'&&city[5]){
   if(!draft.from||draft.to){draft.from=city[0];draft.to='';draft.via='';}
   else if(draft.from!==city[0])draft.to=city[0];
- }else tab='地区';
+ }else{tab='地区';if(city[0]==='河湾'&&zoom!=='global')zoom='city';}
  render();
 }
 function selectProvince(index){
- selected=provinceInfo[index];selectedCity=null;tab='地区';render();
+ selected=provinceInfo[index];selectedCity=null;district=null;tab='地区';render();
 }
 function trackValue(name, text, min, max){
  return '<label>'+text+' <strong>'+player()[name]+'</strong><input data-setting="'+name+'" type="range" min="'+min+'" max="'+max+'" value="'+player()[name]+'"></label>';
@@ -589,6 +701,16 @@ function summary(rows){return '<dl class="summary">'+rows.map(([term,value])=>'<
 function dropdown(field, options, active){
  return '<select data-option="'+field+'">'+options.map(([value,label])=>'<option value="'+value+'" '+(String(value)===String(active)?'selected':'')+'>'+label+'</option>').join('')+'</select>';
 }
+function riverPanel(){
+ const r=river(), stateNames={normal:'旧渡正常通航',flood:'旧渡冲毁，粮船停航',detour:'粮船经芦汊村绕行',agreement:'石门备用码头联合运营',works:'西岸新港施工中',harbor:'西岸新港已通航'};
+ const options=['flood','detour'].includes(r.stage);
+ return '<div class="crisis"><strong>三汊地渡运</strong><p>'+stateNames[r.stage]+'</p>'+
+  summary([['西岸粮价指数',r.price],['沿河年收入变化',riverEffects[r.stage]+' 银']])+
+  (r.stage==='works'?'<p>预计 '+r.due+' 年竣工。</p>':'')+
+  (options&&riverRelevant()?'<div class="flex">'+button('临时绕航 · 10 银','river-detour',state.lost||r.stage==='detour'||player().money<10)+
+   button('向邻城提议共管 · 16 银','river-deal',state.lost||player().money<16)+
+   button('建设西岸港 · 32 银','river-build',state.lost||player().money<32)+'</div>':'')+'</div>';
+}
 function showPanel(){
  const p=player(), e=stage(), r=requirements(), other=nations[opponent], disabled=state.lost;
  const works=selected&&state.projects[selected.i];
@@ -596,6 +718,7 @@ function showPanel(){
  switch(tab){
  case '国策':
   body='<p>'+e.name+'可用国策</p>'+e.policies.map((policy,i)=>button((p.policy===i?'● ':'')+policy,'policy-'+i,disabled||p.policy===i)).join(' ')+summary([['执行进度',p.progress+' / 4 年'],['已完成',p.mandates+' 项']]);
+  if(riverRelevant()&&river().stage!=='normal')body+=button('查看三汊地渡运','river-view');
   if(state.era<eras.length-1)body+='<hr><p>进入'+eras[state.era+1].name+'需要完成 2 项国策、掌握 1 项科技，并具备 '+(state.era+2)+' 级制造能力。费用 45 银。</p>'+button('推进时代','era',disabled||p.level<1||p.mandates<2||p.industry<state.era+2||p.money<45);
   break;
  case '政治':
@@ -620,8 +743,15 @@ function showPanel(){
   body=summary([['现役实力',p.force],['已列装等级',p.adopted],['制造能力',p.industry]])+trackValue('defense','年度防务预算',0,24)+button('动员守备 · 16 银','mobilize',disabled||p.money<16)+' '+button('列装新编制 · 24 银','adopt',disabled||p.adopted>=p.level||p.industry<state.era+p.adopted+2||p.money<24)+'<label>边境对象'+dropdown('opponent',nations.flatMap((n,i)=>i===state.player?[]:[[i,n.name]]),opponent)+'</label>'+button('采取边境行动','conflict',disabled||p.force<15||Boolean(state.wars[opponent])||state.treaties[opponent]==='同盟');
   break;
  case '地区':
+  if(zoom==='city'){
+   body='<h3>'+(district?.name||'河湾城区')+'</h3><p>'+(district?.body||'点选城区地标，查看它与三汊地贸易的关系。')+'</p>'+riverPanel();
+   body+='<label>城区地点'+dropdown('district',[['','选择城区地点'],...districts.map((place,i)=>[i,place.name])],district?districts.indexOf(district):'')+'</label>';
+   break;
+  }
   body=selectedCity?'<h3>'+selectedCity[0]+'</h3><p>'+selectedCity[4]+'</p>'+summary([['国家',nations[selectedCity[3]].name]]):
-   selected?'<h3>'+selected.name+'</h3>'+summary([['国家',nations[selected.owner].name],['人口',selected.population+(works?.ready?works.level*420:0)],['主要产业',selected.resource],['基础设施',works?works.ready?'已建成 '+works.level+' 级':'施工至 '+works.year+' 年':'初始']] )+button('发展本省 · 18 银','province',disabled||selected.owner!==state.player||p.money<18||Boolean(works&&!works.ready)):'<p>在地图上选一个省区或地点。</p>';
+   selected?'<h3>'+selected.name+'</h3>'+summary([['国家',nations[selected.owner].name],['地理区',selected.region],['人口',selected.population+(works?.ready?works.level*420:0)],['主要产业',selected.resource],['基础设施',works?works.ready?'已建成 '+works.level+' 级':'施工至 '+works.year+' 年':'初始']] )+button('发展本省 · 18 银','province',disabled||selected.owner!==state.player||p.money<18||Boolean(works&&!works.ready)):'<p>在地图上选一个省区或地点。</p>';
+  if(selectedCity?.[0]==='河湾')body+=button('打开城区','enter-city');
+  if(selectedCity?.[0]==='三汊地')body+=riverPanel();
   body+='<label>本国省区'+dropdown('province',[['','选择省区'],...provinceInfo.filter(province=>province.owner===state.player).map(province=>[province.i,province.name+' · '+province.resource])],selected?.i??'')+'</label>';
   break;
  case '航运':{
@@ -654,10 +784,42 @@ function drawRoute(names, preview){
  if(preview)line.setAttribute('stroke-dasharray','6 4');
  id('pa-route-lines').append(line);
 }
+function labelMap(area){
+ const layer=id('pa-regions');
+ layer.replaceChildren();
+ const data=zoom==='global'?nations.map(n=>({name:n.name,x:n.x,y:n.y-39,size:15,kind:'country'})):
+  regions.filter(region=>region.continent===area&&(zoom!=='local'||region.local)).map(region=>({...region,size:zoom==='local'?4.4:8,kind:'region'}));
+ for(const place of data){
+  const label=el('text',{x:place.x,y:place.y,'text-anchor':'middle','font-size':place.size,
+   class:'map-label','stroke-width':zoom==='local'?1.3:zoom==='continent'?2:3,'letter-spacing':zoom==='global'?2:0});
+  label.textContent=place.name;layer.append(label);
+ }
+}
+function drawCity(){
+ map.setAttribute('viewBox','0 0 760 510');
+ id('map-caption').textContent='河湾城 · 双河谷地';
+ const r=river();
+ id('city-new-harbor').toggleAttribute('hidden',!['works','harbor'].includes(r.stage));
+ id('city-ferry-damage').toggleAttribute('hidden',!['flood','detour','agreement','works'].includes(r.stage));
+ id('city-boat').toggleAttribute('hidden',r.stage==='flood');
+ id('city-boat').setAttribute('transform',({detour:'translate(496 310) rotate(-35)',agreement:'translate(405 175) rotate(20)',harbor:'translate(359 372) rotate(26)'})[r.stage]||'translate(468 241) rotate(26)');
+ const layer=id('pa-districts');layer.replaceChildren();
+ for(const place of districts){
+  const group=el('g',{class:'district',transform:'translate('+place.x+' '+place.y+')',role:'button',tabindex:'0','aria-label':place.name});
+  group.append(el('circle',{r:12,fill:'transparent'}),el('circle',{r:5,fill:district===place?'#f0cb74':'#67543a',stroke:'#e7d7af','stroke-width':1.7}));
+  const title=el('text',{x:9,y:-8});title.textContent=place.name;group.append(title);
+  group.onclick=()=>{district=place;tab='地区';render();};
+  group.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();group.onclick();}};
+  layer.append(group);
+ }
+}
 function drawMap(){
- const orbital=tab==='轨道'&&state.era>=4;
- id('pa-surface').toggleAttribute('hidden',orbital);
+ const orbital=tab==='轨道'&&state.era>=4, city=zoom==='city'&&!orbital;
+ id('pa-surface').toggleAttribute('hidden',orbital||city);
+ id('pa-city-plan').toggleAttribute('hidden',!city);
+ document.querySelectorAll('[data-zoom]').forEach(button=>button.setAttribute('aria-pressed',String(!orbital&&button.dataset.zoom===zoom)));
  id('pa-space').toggleAttribute('hidden',!orbital);
+ if(city){drawCity();return;}
  if(orbital){
   map.setAttribute('viewBox','0 0 1000 540');
   id('map-caption').textContent='伊澜星星系 · 补给网络';
@@ -675,6 +837,8 @@ function drawMap(){
  map.setAttribute('viewBox',view);
  id('map-caption').textContent=({global:'伊澜星 · '+land.length+' 个省区',continent:['西大陆','东大陆','南陆'][area],local:selectedCity?.[0]||selected?.name||n.capital})[zoom]+' · '+(terrain?'地形':'政区');
  id('pa-labels').toggleAttribute('hidden',zoom!=='global');
+ labelMap(area);
+ id('pa-country-borders').toggleAttribute('hidden',terrain);
  land.forEach((shape,i)=>{
   const province=provinceInfo[i];
   shape.style.fill=terrain?['#818c70','#71866e','#9a9276','#8c9679'][i%4]:nations[province.owner].color;
@@ -713,9 +877,25 @@ function actions(action){
   pause();checkpoint('分支前留档');state=copy(snapshot.data);
   state.branch='分支 '+branchSerial++;opponent=(state.player+1)%nations.length;
   draft={from:'',via:'',to:'',cargo:'粮食'};
-  selected=null;selectedCity=null;record('从「'+snapshot.label+'」另开历史。');
+  selected=null;selectedCity=null;district=null;record('从「'+snapshot.label+'」另开历史。');
  }else if(action==='save'){checkpoint('手动存档');report('当前节点已保存。');}
- else if(action==='route-tab')tab='航运';
+ else if(action==='route-tab'){tab='航运';if(zoom==='city')zoom='global';}
+ else if(action==='enter-city'){zoom='city';tab='地区';}
+ else if(action==='river-view'){selected=null;selectedCity=cities.find(city=>city[0]==='三汊地');zoom='local';tab='地区';}
+ else if(action.startsWith('river-')&&riverRelevant()&&['flood','detour'].includes(river().stage)){
+  const r=river(), partner=state.player===1?0:1;
+  if(action==='river-detour'&&r.stage==='flood'&&cost(10)){
+   r.stage='detour';r.price=122;record('芦汊村开放临时泊位，粮船开始绕行。渡工会要求优先安排粮船。');
+  }
+  if(action==='river-deal'){
+   if(state.relations[partner]<42){report(nations[partner].name+'要求先改善双边关系。达到 42 后可以重开谈判。');return;}
+   if(!cost(16))return;
+   r.stage='agreement';r.price=108;record('双方共管备用码头，并分摊维护费。粮市恢复供货。');
+  }
+  if(action==='river-build'&&cost(32)){
+   r.stage='works';r.due=state.year+2;r.price=127;record('西岸港开工。仓储和泊位将在两年后投入使用。');
+  }
+ }
  else if(state.lost)return;
  else if(action.startsWith('policy-')){p.policy=Number(action.slice(7));p.progress=0;record('改推国策「'+stage().policies[p.policy]+'」。');}
  else if(action.startsWith('regime-')){
@@ -761,8 +941,8 @@ function actions(action){
  persist();render();
 }
 id('tabs').innerHTML=tabs.map(name=>'<button data-tab="'+name+'">'+name+'</button>').join('');
-document.querySelectorAll('[data-tab]').forEach(button=>button.onclick=()=>{if(!state)return;tab=button.dataset.tab;render();});
-document.querySelectorAll('[data-zoom]').forEach(button=>button.onclick=()=>{if(!state)return;zoom=button.dataset.zoom;if(tab==='轨道')tab='地区';render();});
+document.querySelectorAll('[data-tab]').forEach(button=>button.onclick=()=>{if(!state)return;tab=button.dataset.tab;if(tab==='航运'&&zoom==='city')zoom='global';render();});
+document.querySelectorAll('[data-zoom]').forEach(button=>button.onclick=()=>{if(!state)return;zoom=button.dataset.zoom;if(tab==='轨道'||zoom==='city')tab='地区';render();});
 id('terrain').onclick=()=>{if(!state)return;terrain=!terrain;render();};
 land.forEach((shape,i)=>{shape.classList.add('province');shape.onclick=()=>{if(state)selectProvince(i);};});
 id('panel').onclick=event=>{const button=event.target.closest('[data-action]');if(button&&!button.disabled)actions(button.dataset.action);};
@@ -770,6 +950,7 @@ id('panel').onchange=event=>{
  const {setting,option}=event.target.dataset,value=event.target.value;
  if(setting){player()[setting]=Number(value);persist();render();}
  if(option==='opponent'){opponent=Number(value);render();}
+ if(option==='district'&&value!==''){district=districts[Number(value)];render();}
  if(option==='province'&&value!=='')selectProvince(Number(value));
  if(option&&Object.hasOwn(draft,option)){draft[option]=value;render();}
 };
