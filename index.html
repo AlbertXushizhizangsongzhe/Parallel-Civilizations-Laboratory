@@ -597,9 +597,9 @@ const riverPartner=()=>state.player===1?0:1;
 const floodPending=()=>riverRelevant()&&['flood','detour'].includes(river().stage);
 const riverEffects={normal:0,flood:-5,detour:-2,agreement:2,works:-3,harbor:4};
 function riverTick(){
- if(!riverRelevant()||state.era>2)return;
+ if(!riverRelevant())return;
  const r=river();
- if(r.stage==='normal'&&state.year>=r.due){
+ if(state.era<=2&&r.stage==='normal'&&state.year>=r.due){
   r.stage='flood';r.price=148;
   record('三汊地洪水冲断旧渡。西岸粮市跳价，渡工会发来求助。');
  }else if(r.stage==='works'&&state.year>=r.due){
@@ -714,15 +714,19 @@ function dropdown(field, options, active){
  return '<select data-option="'+field+'">'+options.map(([value,label])=>'<option value="'+value+'" '+(String(value)===String(active)?'selected':'')+'>'+label+'</option>').join('')+'</select>';
 }
 function riverPanel(){
- const r=river(), stateNames={normal:'旧渡正常通航',flood:'旧渡冲毁，粮船停航',detour:'粮船经芦汊村绕行',agreement:'石门备用码头联合运营',works:'西岸新港施工中',harbor:'西岸新港已通航'};
- const partner=riverPartner(), relation=state.relations[partner];
+ const r=river(), partner=riverPartner(), relation=state.relations[partner];
+ const stateNames={normal:'旧渡正常通航',flood:'旧渡冲毁，粮船停航',detour:'粮船经芦汊村绕行',agreement:'与'+nations[partner].name+'共管备用码头',works:'西岸新港施工中',harbor:'西岸新港已通航'};
+ const incomeLabel=value=>(value>0?'+':'')+String(value).replace('-', '−');
  const plans=Object.entries(riverPlans).map(([key,plan])=>{
   const relationBlocked=plan.relation!==undefined&&relation<plan.relation;
   const active=key==='detour'&&r.stage==='detour';
   const requirements='国库至少 '+plan.cost+' 银'+(plan.relation!==undefined?' · '+nations[partner].name+'关系 '+relation+' / '+plan.relation:'');
   const effect=plan.years?r.price+' → '+plan.price+'（施工）→ '+plan.completedPrice+'（竣工）':r.price+' → '+plan.price;
+  const revenue=key==='build'
+   ?'施工 '+incomeLabel(riverEffects.works)+' ／ 竣工 '+incomeLabel(riverEffects.harbor)
+   :incomeLabel(riverEffects[key==='deal'?'agreement':'detour']);
   return '<section class="river-option"><strong>'+plan.name+'</strong><p>费用 '+plan.cost+' 银 · 工期 '+(plan.years?plan.years+' 年':'即时')+'</p>'+
-   '<p>粮价指数 '+effect+'</p><p>门槛：'+requirements+'</p><div class="flex">'+
+   '<p>粮价指数 '+effect+'</p><p>年收入影响 '+revenue+' 银／年</p><p>门槛：'+requirements+'</p><div class="flex">'+
    button(active?'绕航已启用':plan.name,'river-'+key,state.lost||active||relationBlocked||player().money<plan.cost)+
    (relationBlocked?button('前往'+nations[partner].name+'外交','river-diplomacy',state.lost):'')+'</div></section>';
  }).join('');
