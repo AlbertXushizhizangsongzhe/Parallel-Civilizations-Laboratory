@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>平行文明实验室 · 伊澜星</title>
+<title>平行文明实验室 · 渡口告急</title>
 <style>
 :root{color-scheme:dark;--bg:#141d1b;--panel:#202c27;--line:#526055;--text:#eee8d7;--muted:#c0cab9;--accent:#ddc38b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui}button,select,input{font:inherit}button,select{color:inherit;background:#303d33;border:1px solid #69796b;border-radius:3px;padding:6px 10px}button{cursor:pointer}button:hover{border-color:var(--accent)}button[aria-pressed=true],button.major{background:var(--accent);color:#1b251d}button:disabled{opacity:.46;cursor:default}h1,h2,h3,p{margin:0 0 9px}h1,h2{font-family:Georgia,serif;font-weight:500}h1{font-size:22px;margin:0}h2{font-size:21px}label{display:grid;gap:4px;margin:11px 0}small,.muted{color:var(--muted)}hr{border:0;border-top:1px solid var(--line);margin:16px 0}.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--line);background:#222d27}.bar h1{margin-right:auto}.bar select{max-width:175px}#stats{display:flex;gap:16px;flex-wrap:wrap}#board{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:590px}#stage{position:relative;background:#27444d;min-width:0;display:flex;flex-direction:column}#world{display:block;width:100%;height:auto;flex:1;min-height:410px}#map-caption{position:absolute;bottom:10px;left:12px;background:#142b2de8;padding:4px 8px;pointer-events:none}#panel{padding:16px;background:var(--panel);border-left:1px solid var(--line)}.flex{display:flex;gap:7px;flex-wrap:wrap}.summary{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:10px 0}.summary dt{color:var(--muted)}.summary dd{margin:0}#notice{padding:8px 14px;min-height:40px;color:#ead4a6;background:#26332b;border-bottom:1px solid var(--line)}.log{padding-left:19px}.log li{margin:5px 0}.ports text,.map-name{paint-order:stroke;stroke:#243832;stroke-width:3px;fill:#fff2d9}.province{cursor:pointer}.province:hover{filter:brightness(1.24)}.province.selected{stroke:#fff1ae;stroke-width:2}.ports{cursor:pointer}dialog{max-width:min(690px,94vw);color:var(--text);background:var(--panel);border:1px solid #819180;padding:20px;border-radius:6px}dialog::backdrop{background:#101a18b8}.starts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.starts button{text-align:left}.starts small{display:block}.subhead{border-top:1px solid var(--line);padding-top:10px;margin-top:14px}[hidden]{display:none!important}
@@ -36,7 +36,151 @@ body{font-size:14px}h1{letter-spacing:.08em}h1 small{font:12px system-ui;letter-
 .crisis{border-left:2px solid #bd9264;padding-left:9px;margin:10px 0}
 @media(max-width:720px){#board{grid-template-columns:1fr}#world{min-height:340px}#panel{border-left:0}#tabs button{padding:7px 9px}}
 </style>
-<header class="bar">
+<!-- River map artwork generated with built-in ImageGen.
+Original game background asset, wide 16:10 landscape. Sophisticated hand painted bird's eye isometric historical city builder map, elevated near-overhead orthographic view. A very broad jade blue river sweeps gently down the center from top to bottom, occupying the central 38 percent of the scene, water entirely clear for adding animated ships. Both riverbanks fully visible. On LEFT bank an ancient Chinese riverside city with dense tiled roof houses, a magnificent red pagoda, pale stone embankments, bustling ochre market awnings and granaries, and an empty sandy construction plot by the shore down left. On RIGHT bank a cliffside gatehouse at upper right and a large stone pier stretching into water there, a little wooden dock amongst reeds and a fisher village at lower right, terraced rice fields, water wheels, ochre footpaths, dramatic groves of spring green and vermilion trees. Two short ruined wooden bridge stubs at the center of the river banks, the central span swept away leaving channel completely clear. Vibrant, inviting, clear warm late afternoon light, long cool shadows, fine atmospheric brushwork, crisp readable architectural details, distinct silhouettes, rich teal currents with gold flecks of light. Magnificent lush painterly strategy game art, edge to edge, no sky, no horizon, no words or letters, NO boats or ships, no UI, no symbols, no borders.
+-->
+<style>
+#river-play{--ink:#152d2e;--cream:#f6ebc9;--gold:#f4cf7d;--paper:#ede3c9;color:var(--cream);height:100svh;min-height:540px;background:#102d30;display:flex;flex-direction:column;font:15px/1.45 "PingFang SC","Microsoft Yahei",sans-serif;isolation:isolate}
+#river-play button{color:inherit;font:inherit;cursor:pointer;transition:background .16s,border-color .16s,box-shadow .16s}
+#river-play :focus-visible{outline:3px solid #fff5b0;outline-offset:3px}
+#river-play button:disabled{cursor:default;opacity:.52}
+#river-play .head,#river-play .dock{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(14px,3vw,52px);position:relative;z-index:3;background:linear-gradient(93deg,#102e31,#1a3c3c 52%,#102e31);box-shadow:0 3px 14px #001d2690}
+#river-play .head{border-bottom:2px solid #ae9255}
+#river-play .wordmark{display:flex;align-items:center;gap:13px;font:600 clamp(20px,2.3vw,32px)/1.1 "Songti SC",STSong,serif;letter-spacing:.1em;white-space:nowrap}
+#river-play .seal{display:grid;place-content:center;padding:4px 5px;background:#a14230;box-shadow:0 0 0 1px #d38564,inset 0 0 0 1px #ffdfa3;border:2px solid #923521;letter-spacing:0;line-height:1.05;font-size:14px;color:#ffebc7}
+#river-play .values,#river-play .commands{display:flex;align-items:center;gap:clamp(12px,2.6vw,45px)}
+#river-play .value{font-size:13px;color:#bcd0c6;white-space:nowrap}
+#river-play .value b{margin:0 4px;color:#fff0c9;font:600 20px Georgia,"Songti SC",serif;font-variant-numeric:tabular-nums}
+#river-play .commands{gap:7px}
+#river-play .plain,#river-play .gold{background:#122f31;border:1px solid #8f926d;border-radius:4px;padding:8px 14px;white-space:nowrap}
+#river-play .plain:hover{background:#2f5149}
+#river-play .gold{background:linear-gradient(#ffe3a1,#e8bb65);border-color:#f6db94;color:#1f312a;font-weight:650;box-shadow:inset 0 0 0 2px #cc9b50;padding:11px 23px}
+#river-play .gold:hover{background:#ffe9ad}
+#rp-scene{--river-art:url("river.jpg");position:relative;flex:1;overflow:clip;min-height:0;background:#184746}
+#rp-scene:before{content:"";position:absolute;inset:0;background:center/cover var(--river-art);filter:blur(19px) brightness(.62);transform:scale(1.08)}
+#rp-board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:center/100% 100% var(--river-art);box-shadow:0 0 35px #062a2b99}
+#rp-board:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 52% 46%,transparent 45%,#14333233 90%,#13291e59)}
+#rp-paths{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#rp-preview{stroke-dasharray:8 9;animation:rp-dash 1.8s linear infinite}
+@keyframes rp-dash{to{stroke-dashoffset:-68}}
+#river-play .spot{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;border:1px solid #d2b879;background:#152f30f7;box-shadow:0 3px 9px #101e1fb5,0 0 0 2px #1c302ed6;border-radius:3px;padding:6px 11px;font:600 16px "Songti SC",serif;letter-spacing:.045em;white-space:nowrap}
+#river-play .spot:after{content:"";position:absolute;top:100%;left:calc(50% - 5px);border:6px solid transparent;border-top-color:#e3c583}
+#river-play .spot i{width:8px;height:8px;background:#f2d18c;transform:rotate(45deg);box-shadow:0 0 0 2px #725e3a}
+#river-play .spot:hover,#river-play .spot.target{background:#8e432b;border-color:#fff2a5;box-shadow:0 0 0 2px #50331d,0 0 22px #ffdc83}
+#river-play .spot.open i{background:#93edbe;box-shadow:0 0 0 2px #33785e}
+#river-play .spot .price{font:13px system-ui;color:#ffe1a0}
+#river-play .ship{position:absolute;width:clamp(84px,8.5vw,140px);height:auto;aspect-ratio:1.32;transform:translate(-50%,-63%);padding:0;background:none;border:0;z-index:2;will-change:left,top}
+#river-play .ship svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(1px 4px 3px #0539338c)}
+#river-play .ship .hull{animation:rp-float 3s ease-in-out infinite;transform-origin:center}
+#river-play .ship[data-ship="1"] .hull{animation-delay:-1.4s}
+#river-play .ship .halo{stroke:transparent}
+#river-play .ship[aria-pressed=true] .halo,#river-play .ship:hover .halo{stroke:#fff0a9;stroke-width:2.4;fill:#e5d58640}
+#river-play .ship span{display:block;position:absolute;top:96%;left:50%;transform:translateX(-50%);color:white;font-weight:600;font-size:13px;letter-spacing:.03em;text-shadow:0 1px 3px #04191e,0 0 6px #04191e;white-space:nowrap;background:#103739dc;padding:3px 8px;border-radius:3px;border:1px solid #88b9a080}
+#river-play .ship[aria-pressed=true] span{color:#302511;background:#f9d88b;text-shadow:none;border-color:#ffefb4}
+@keyframes rp-float{50%{transform:translateY(-2.3px) rotate(1.5deg)}}
+#river-play .dock{border-top:2px solid #b79c61;box-shadow:0 -3px 19px #061c2166;min-height:106px}
+#rp-message{flex:1}
+#rp-heading{font:600 20px/1.5 "Songti SC",serif;color:#ffe5a8;margin:0}
+#rp-hint{color:#e4e7d8;margin:2px 0 0;font-size:14px}
+#rp-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#rp-monthly{position:absolute;top:18px;left:50%;transform:translateX(-50%);padding:5px 15px;white-space:nowrap;color:#fff5d4;background:#133030db;border:1px solid #caa766a6;border-radius:3px;font-size:14px;pointer-events:none}
+#rp-alert{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:95%;text-align:center;background:#163135ef;color:#fff2c2;padding:7px 13px;box-shadow:0 2px 6px #03262475;border-radius:3px;pointer-events:none;z-index:2}
+#rp-alert:empty{display:none}
+#rp-history{width:min(450px,94vw);background:#173637;color:var(--cream);border:1px solid #c3a76c}
+#rp-history h2{font:600 21px "Songti SC",serif}
+#rp-log{display:grid;gap:6px;margin:14px 0}
+#rp-log button{text-align:left}
+#rp-history .commands{flex-wrap:wrap;justify-content:space-between}
+#rp-finish{padding:22px;background:#173637;color:#f7eacd;border-color:#cbb16e}
+#rp-finish h2{color:#f3d286}
+#rp-finish p{margin-bottom:17px}
+#rp-jetty{position:absolute;left:21.5%;top:77%;width:12%;pointer-events:none;filter:drop-shadow(4px 7px 3px #182f2d77)}
+#rp-jetty.building{opacity:.65}
+#rp-jetty.building .shed{display:none}
+@media(max-width:850px){
+#river-play .head{flex-wrap:wrap;gap:7px;padding:8px 13px}
+#river-play .values{order:3;width:100%;justify-content:space-around}
+#river-play .value b{font-size:17px}
+#river-play .wordmark{font-size:22px;gap:8px}
+#river-play .seal{font-size:12px}
+#river-play .dock{flex-direction:column;align-items:stretch;padding:11px 15px 15px;gap:9px}
+#rp-heading{font-size:18px}
+#rp-actions{justify-content:flex-start;gap:7px}
+#river-play .gold,#river-play .plain{padding:9px 12px;font-size:14px}
+#river-play .spot{padding:6px 8px;font-size:14px;gap:5px}
+#river-play .ship{width:81px}
+#rp-monthly{top:10px;font-size:13px}
+}
+@media(max-width:550px){
+#river-play .ship{width:69px}
+#river-play .spot{font-size:14px;padding:7px 8px}
+#river-play .spot .price,#river-play .spot i{display:none}
+#river-play .ship span{font-size:12px;padding:3px 5px}
+#river-play .dock{min-height:151px}
+#rp-hint{font-size:13px}
+#rp-actions button{flex:auto}
+#river-play .value{font-size:12px}
+#river-play .head{gap:6px}
+#river-play .values{gap:4px;justify-content:space-between}
+#rp-alert{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#river-play *{animation:none!important;transition:none!important}}
+</style>
+<section id="river-play" aria-label="河湾洪水试玩">
+<div class="head">
+<div class="wordmark"><span class="seal">河<br>湾</span>渡口告急</div>
+<div class="values">
+<div class="value">第 52 年<b id="rp-date"></b></div>
+<div class="value">银库<b id="rp-silver"></b>银</div>
+<div class="value">存粮<b id="rp-grain"></b>石</div>
+</div>
+<div class="commands"><button class="plain" id="rp-past">回溯</button><button class="plain" id="rp-manage">治理战役 ↗</button></div>
+</div>
+<div id="rp-scene">
+<div id="rp-board">
+<svg id="rp-paths" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<g id="rp-junk">
+<path d="M4 69Q13 84 44 84H92L126 68Q61 74 4 69" fill="#553627" stroke="#332519" stroke-width="1.4"/>
+<path d="M3 65Q61 74 127 62L122 70Q43 87 8 71Z" fill="#bd7937" stroke="#492f23" stroke-width="2"/>
+<path d="M16 67L34 56L116 61L95 71Z" fill="#d3a963" stroke="#4d3422" stroke-width="1.8"/>
+<path d="M30 70V48M79 66V4M18 66L79 6L119 65" stroke="#442b1a" stroke-width="1.6" fill="none"/>
+<path d="M40 64V47L67 45L72 65Z" fill="#694325" stroke="#342115"/>
+<path d="M32 50L44 39L68 40L77 49Z" fill="#45483b" stroke="#e8c27c" stroke-width="1.2"/>
+<path d="M45 51V60M51 51V60M57 51V60M63 51V60" stroke="#fcdd8e" stroke-width="3"/>
+<path d="M79 10Q113 24 111 57L79 61Z" fill="#ffe4a3" stroke="#6b462a" stroke-width="1.4"/>
+<path d="M77 13Q44 25 46 42L77 59Z" fill="currentColor" stroke="#60381f" stroke-width="1.4"/>
+<path d="M64 20L91 20M54 28L100 28M48 36L105 36M51 44L109 44M66 52L111 52" stroke="#6e4526" stroke-width="1.5" opacity=".8"/>
+<path d="M78 3L56 8L78 10Z" fill="currentColor"/>
+<path d="M15 59h13v9H15zM30 57h8v11h-8zM87 58h9v9h-9z" stroke="#5f3c23" fill="#deb56b"/>
+</g>
+</defs>
+<g fill="none" stroke="#ffdf8b" stroke-width="4"><path id="rp-route0"/><path id="rp-route1"/></g>
+<path id="rp-preview" fill="none" stroke="#ffeda7" stroke-width="4"/>
+</svg>
+<svg id="rp-jetty" viewBox="0 0 180 102" hidden aria-hidden="true">
+<path d="M10 28L110 19L172 49L66 73Z" fill="#c79759" stroke="#593f29" stroke-width="3"/>
+<path d="M66 73L172 49V59L66 85ZM10 28L66 73V85L10 40Z" fill="#744629"/>
+<path d="M65 60V95M165 40V77M122 50V86M35 36V75" stroke="#493629" stroke-width="6"/>
+<g class="shed"><path d="M23 27L95 16L119 30L46 46Z" fill="#f0c07a"/><path d="M46 46L119 30V52L46 66Z" fill="#764229"/><path d="M7 28L19 4L91 0L130 33L45 46Z" fill="#424e49" stroke="#dfad6d" stroke-width="3"/><path d="M58 45V61M90 39V55" stroke="#efdca1" stroke-width="5"/></g>
+</svg>
+<button class="spot" data-place="market" style="left:20%;top:41%"><i></i>西岸粮市</button>
+<button class="spot" data-place="stone" style="left:73%;top:22%"><i></i>石门码头<span class="price" id="rp-rel"></span></button>
+<button class="spot" data-place="reed" style="left:73%;top:71%"><i></i>芦汊泊位<span class="price">10 银</span></button>
+<button class="spot" data-place="west" style="left:19%;top:75%"><i></i><span id="rp-west">西岸港址</span></button>
+<button class="ship" data-ship="0" aria-label="选择丰年号"><svg viewBox="0 0 130 100" aria-hidden="true"><ellipse class="halo" cx="65" cy="76" rx="64" ry="16" fill="none"/><g class="hull" style="color:#ca5232"><use href="#rp-junk"/></g></svg><span></span></button>
+<button class="ship" data-ship="1" aria-label="选择白鹭号"><svg viewBox="0 0 130 100" aria-hidden="true"><ellipse class="halo" cx="65" cy="76" rx="64" ry="16" fill="none"/><g class="hull" style="color:#398aa6"><use href="#rp-junk"/></g></svg><span></span></button>
+</div>
+<div id="rp-monthly"></div><div id="rp-alert" role="status"></div>
+</div>
+<div class="dock">
+<div id="rp-message"><h2 id="rp-heading"></h2><p id="rp-hint"></p></div>
+<div id="rp-actions"></div>
+</div>
+<dialog id="rp-history"><h2>河湾纪事</h2><p>选一个节点，回到下令之前。</p><div id="rp-log"></div><div class="commands"><button class="plain" id="rp-reset">重新开局</button><button class="plain" id="rp-return">返回河湾</button></div></dialog>
+<dialog id="rp-finish"><h2 id="rp-ending"></h2><p id="rp-result"></p><div class="commands"><button class="plain" id="rp-retry">再玩一局</button><button class="plain" id="rp-rewind">回溯</button><button class="gold" id="rp-continue">进入治理战役</button></div></dialog>
+</section>
+<div id="rp-campaign" hidden><header class="bar"><button id="rp-back">← 河湾试玩</button>
 <h1>平行文明实验室 <small>伊澜星战略图</small></h1>
 <button id="play">▶ 运行</button><button id="step">推进一年</button>
 <select id="speed" aria-label="时间速度"><option value="1500">常速</option><option value="550">快速</option><option value="250">极速</option></select>
@@ -445,9 +589,9 @@ body{font-size:14px}h1{letter-spacing:.08em}h1 small{font:12px system-ui;letter-
 <h2>选择开局国家</h2>
 <label>开局时代<select id="opening"><option value="0">城邦纪 · 公元 47 年</option><option value="1">海陆纪 · 公元 320 年</option><option value="2">工业纪 · 公元 823 年</option><option value="3">行星纪 · 公元 1480 年</option><option value="4">轨道纪 · 公元 1890 年</option><option value="5">星际纪 · 公元 2230 年</option></select></label>
 <div class="starts" id="starts"></div>
-<form method="dialog"><button id="cancel-start">返回战役</button></form>
+<form method="dialog"><button type="button" id="rp-cancel">返回渡口</button> <button id="cancel-start">返回战役</button></form>
 </dialog>
-<script>
+</div><script>
 (() => {
 'use strict';
 const id = name => document.getElementById(name);
@@ -1001,9 +1145,292 @@ id('starts').onclick=event=>{
  start(Number(button.dataset.country),Number(id('opening').value));id('start').close();
 };
 id('start').addEventListener('cancel',event=>{if(!state)event.preventDefault();});
+document.addEventListener('campaign-pause',pause);
+document.addEventListener('campaign-open',()=>{
+ if(!state)id('start').showModal();
+});
+id('rp-cancel').onclick=()=>{
+ id('start').close();
+ id('rp-back').click();
+};
 read();
 if(state){opponent=(state.player+1)%nations.length;report('已载入 '+nat().name+' 的战役。');render();}
-else{id('play').disabled=true;id('step').disabled=true;id('cancel-start').hidden=true;id('start').showModal();}
+else{id('play').disabled=true;id('step').disabled=true;id('cancel-start').hidden=true;}
+})();
+
+</script>
+<script>
+(() => {
+ const root=document.getElementById('river-play');
+ const campaign=document.getElementById('rp-campaign');
+ const get=name=>document.getElementById('rp-'+name);
+ const ships=[...root.querySelectorAll('[data-ship]')];
+ const markers=[...root.querySelectorAll('[data-place]')];
+ const names={stone:'石门码头',reed:'芦汊泊位',west:'西岸港',market:'西岸粮市'};
+ const vessels=[{name:'丰年号',load:28,start:[690,315]},{name:'白鹭号',load:16,start:[865,564]}];
+ const docks={reed:[[967,740]],stone:[[883,218],[1000,364]],west:[[521,736],[706,823]]};
+ const key='river-flood-trial-1';
+ const months=['四月','五月','六月','七月'];
+ const fresh=()=>({month:0,silver:48,food:14,relationship:39,stone:false,ready:null,orders:[null,null],done:false});
+ let session;
+ try{session=JSON.parse(localStorage.getItem(key));}catch{}
+ let game=session?.game||fresh(), history=session?.history||[];
+ let chosen=null,place='',sailing=false;
+ const ready=()=>game.ready!==null&&game.month>=game.ready;
+ const cost=harbor=>({stone:3,reed:10,west:0})[harbor];
+ function save(){
+  try{localStorage.setItem(key,JSON.stringify({game,history}));}catch{}
+ }
+ function checkpoint(label){
+  history.push({label,game:JSON.parse(JSON.stringify(game))});
+ }
+ function setMessage(title,hint){
+  get('heading').textContent=title;
+  get('hint').textContent=hint;
+ }
+ function option(label,action,primary=false,disabled=false){
+  const node=document.createElement('button');
+  node.className=primary?'gold':'plain';
+  node.textContent=label;
+  node.disabled=disabled;
+  node.onclick=action;
+  get('actions').append(node);
+ }
+ function closeSelection(){
+  place='';chosen=null;update();
+ }
+ function announce(message){
+  get('alert').textContent=message;
+ }
+ function spend(amount,label){
+  checkpoint(label);
+  game.silver-=amount;
+ }
+ function negotiate(){
+  if(game.relationship<42){
+   spend(8,'派出使者');
+   game.relationship+=12;
+   announce('石门接受会谈，关系提高到 51。');
+  }else{
+   spend(16,'签订共管协议');
+   game.stone=true;
+   announce('石门开放两个泊位，每船收 3 银。');
+  }
+  save();update();
+ }
+ function construct(){
+  spend(32,'兴建西岸港');
+  game.ready=game.month+2;
+  announce('西岸港动工，'+months[game.ready]+'可接船。');
+  save();closeSelection();
+ }
+ function status(harbor,index){
+  const occupied=game.orders.filter(order=>order?.harbor===harbor).length;
+  if(occupied>=docks[harbor].length)return '本月泊位已满';
+  if(harbor==='reed'&&game.month===2&&index===0)return '浅滩只容白鹭号通行';
+  if(cost(harbor)>game.silver)return '银库不足';
+  return '';
+ }
+ function route(index,harbor,slot){
+  const [x,y]=vessels[index].start;
+  const [endX,endY]=docks[harbor][slot];
+  const bend=harbor==='stone'?838:harbor==='west'?643:825;
+  return 'M'+x+' '+y+' Q'+bend+' '+((y+endY)/2+45)+' '+endX+' '+endY;
+ }
+ function position(index,x,y){
+  ships[index].style.left=x/16+'%';
+  ships[index].style.top=y/10+'%';
+ }
+ function send(){
+  const index=chosen,harbor=place,ship=vessels[index];
+  if(sailing||game.orders[index]||status(harbor,index))return;
+  const slot=game.orders.filter(order=>order?.harbor===harbor).length;
+  sailing=true;
+  get('past').disabled=get('manage').disabled=true;
+  const path=get('preview');
+  path.setAttribute('d',route(index,harbor,slot));
+  const distance=path.getTotalLength();
+  get('actions').replaceChildren();
+  setMessage(ship.name+'正驶向'+names[harbor],'抵达后入库 '+ship.load+' 石。');
+  announce('');
+  const start=performance.now();
+  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.max(1000,distance*3);
+  function move(now){
+   const t=duration?Math.min(1,Math.max(0,(now-start)/duration)):1;
+   const point=path.getPointAtLength(distance*t*t*(3-2*t));
+   position(index,point.x,point.y);
+   if(t<1){requestAnimationFrame(move);return;}
+   spend(cost(harbor),ship.name+'靠泊'+names[harbor]);
+   game.orders[index]={harbor,slot};
+   game.food+=ship.load;
+   sailing=false;
+   get('past').disabled=get('manage').disabled=false;
+   announce(ship.name+'卸粮 +'+ship.load+' 石，已送往西岸粮市。');
+   save();closeSelection();
+  }
+  requestAnimationFrame(move);
+ }
+ function nextMonth(){
+  checkpoint(months[game.month]+'发放口粮');
+  game.food-=12;
+  if(game.food<0||game.month===3){
+   game.done=true;
+   save();update();finish();return;
+  }
+  game.month++;
+  game.orders=[null,null];
+  announce(game.ready===game.month?'西岸港竣工，两艘船都能免费靠泊。':game.month===2?'六月水浅，芦汊只接白鹭号。':'已发放 12 石口粮，两船装粮返航。');
+  save();closeSelection();
+ }
+ function finish(){
+  const win=game.food>=60;
+  get('ending').textContent=win?'河湾平安度过汛期':game.food<0?'粮仓见底':'储粮不足';
+  const result=game.food<0?months[game.month]+'缺粮 '+(-game.food)+' 石。':'汛末存粮 '+game.food+' 石，'+(win?'超过了断粮危险期。':'离目标还差 '+(60-game.food)+' 石。');
+  const harbor=ready()?'西岸新港已经接管粮运。':game.stone?'石门两处码头向河湾开放。':'河湾仍然依靠芦汊小渡。';
+  get('result').textContent=result+harbor+' 余款 '+game.silver+' 银。';
+  if(!get('finish').open)get('finish').showModal();
+ }
+ function commands(){
+  get('actions').replaceChildren();
+  const boat=vessels[chosen];
+  if(!place&&!boat){
+   const unused=game.orders.filter(order=>!order).length;
+   setMessage(unused===2?(game.month?'两船已备好，安排本月粮运':'旧渡已断，调船运粮'):unused?'还能调一艘船':'本月卸粮完毕',
+    unused===2?'点一艘粮船，再选靠岸的码头。每月用粮 12 石。':unused?'可继续调船，或先发放本月口粮。':'发放 12 石口粮，月末粮仓将剩 '+(game.food-12)+' 石。');
+   if(game.month===1)get('hint').textContent+=' 六月芦汊仅通小船。';
+   option(game.food<12?'口粮不足 · 结算':game.month===3?'发粮并结算':'发粮 · 下月 →',()=>{
+    if(game.food<12){place='shortage';update();}else nextMonth();
+   },true);
+   return;
+  }
+  option('返回',closeSelection);
+  if(place==='shortage'){
+   setMessage('还差 '+(12-game.food)+' 石口粮','本月结算将导致断粮。可以回到地图继续调船。');
+   option('仍然结算',nextMonth);return;
+  }
+  if(!place){
+   setMessage(boat.name+' · '+boat.load+' 石','在地图上选择泊位。芦汊可直接靠泊，石门需签约，西岸可建港。');
+   return;
+  }
+  if(place==='market'){
+   setMessage('西岸粮市 · 存粮 '+game.food+' 石','每月消耗 12 石。七月发粮后需余 60 石，接下来还要运 '+Math.max(0,60+12*(4-game.month)-game.food)+' 石。');
+   return;
+  }
+  if(place==='stone'&&!game.stone){
+   const visit=game.relationship<42,fee=visit?8:16;
+   setMessage('石门码头 · 关系 '+game.relationship+' / 42',visit?'派使者提升 12 点关系，再花 16 银签约。每月可停两艘，每船 3 银。':'签约后每月可停两艘，每船 3 银。');
+   option((visit?'派使者':'签订共管')+' · '+fee+' 银'+(game.silver<fee?'（不足）':''),negotiate,true,game.silver<fee);return;
+  }
+  if(place==='west'&&!ready()){
+   if(game.ready!==null)setMessage('西岸港施工中',months[game.ready]+'竣工，届时每月可免费停两艘船。');
+   else{
+    const late=game.month>=2;
+    setMessage('西岸港址',late?'工期两个月，汛期结束前已来不及启用。':'两个月后开港，每月免费靠泊两艘。施工期仍需从别处运粮。');
+    option(game.silver<32?'银库不足 · 需 32 银':'动工 · 32 银',construct,true,game.silver<32||late);
+   }
+   return;
+  }
+  const charge=cost(place);
+  if(!boat){
+   const remaining=docks[place].length-game.orders.filter(o=>o?.harbor===place).length;
+   setMessage(names[place]+' · 余 '+remaining+' 个泊位','每船 '+charge+' 银。'+(place==='reed'?'六月水浅，只能停白鹭号。':'请选择一艘待命粮船。'));
+   vessels.forEach((ship,index)=>{
+    if(!game.orders[index]&&!status(place,index))option(ship.name+' '+ship.load+' 石',()=>{chosen=index;update();},true);
+   });
+   return;
+  }
+  const reason=status(place,chosen);
+  setMessage(boat.name+' → '+names[place],reason||'本月到港，入库 '+boat.load+' 石。卸粮后存粮 '+(game.food+boat.load)+' 石。');
+  if(!reason)option('开船 · '+charge+' 银',send,true);
+ }
+ function update(){
+  get('date').textContent=months[game.month];
+  get('silver').textContent=game.silver;
+  get('grain').textContent=game.food;
+  get('monthly').textContent='七月发粮后留足 60 石';
+  get('rel').textContent=game.stone?'已共管':game.relationship+' / 42';
+  get('west').textContent=ready()?'西岸新港':game.ready===null?'西岸港址':'施工中';
+  get('jetty').toggleAttribute('hidden',game.ready===null);
+  get('jetty').classList.toggle('building',!ready());
+  markers.forEach(marker=>{
+   const port=marker.dataset.place;
+   marker.classList.toggle('target',place===port||(!place&&chosen!==null&&port!=='market'));
+   marker.classList.toggle('open',port==='west'&&ready()||port==='stone'&&game.stone);
+  });
+  ships.forEach((ship,index)=>{
+   const boat=vessels[index],order=game.orders[index];
+   const coords=order?docks[order.harbor][order.slot]:boat.start;
+   position(index,...coords);
+   ship.setAttribute('aria-pressed',String(chosen===index));
+   ship.querySelector('span').textContent=boat.name+' · '+(order?'已卸':boat.load+' 石');
+   get('route'+index).setAttribute('d',order?route(index,order.harbor,order.slot):'');
+  });
+  const routeAvailable=chosen!==null&&docks[place]&&!status(place,chosen)&&(place!=='west'||ready())&&(place!=='stone'||game.stone);
+  const slot=game.orders.filter(o=>o?.harbor===place).length;
+  get('preview').setAttribute('d',routeAvailable?route(chosen,place,slot):'');
+  commands();
+ }
+ function reset(){
+  game=fresh();history=[];save();announce('');closeSelection();
+ }
+ function openHistory(){
+  const log=get('log');log.replaceChildren();
+  for(let i=history.length-1;i>=0;i--){
+   const entry=history[i];
+   const button=document.createElement('button');
+   button.className='plain';
+   button.textContent=months[entry.game.month]+' · '+entry.label+'前';
+   button.onclick=()=>{
+    game=JSON.parse(JSON.stringify(entry.game));history.length=i;
+    get('history').close();save();announce('已回到'+entry.label+'前。');closeSelection();
+   };
+   log.append(button);
+  }
+  if(!history.length)log.textContent='下达第一道命令后，这里会出现回溯节点。';
+  get('history').showModal();
+ }
+ function sizeMap(){
+  const w=get('scene').clientWidth,h=get('scene').clientHeight;
+  if(!w||!h)return;
+  const width=Math.min(w*1.42,Math.max(w,h*1.6));
+  const height=Math.max(h,Math.min(width/1.6,h*1.2));
+  get('board').style.width=width+'px';get('board').style.height=height+'px';
+  markers.forEach(marker=>{
+   const fraction={market:.2,stone:.73,west:.19,reed:.73}[marker.dataset.place];
+   const margin=((width-w)/2+marker.offsetWidth/2+10)/width;
+   marker.style.left=Math.max(margin,Math.min(1-margin,fraction))*100+'%';
+  });
+ }
+ function openCampaign(){
+  if(sailing)return;
+  root.hidden=true;campaign.hidden=false;
+  document.dispatchEvent(new Event('campaign-open'));
+ }
+ document.getElementById('rp-back').onclick=()=>{
+  document.dispatchEvent(new Event('campaign-pause'));
+  campaign.hidden=true;root.hidden=false;sizeMap();
+  if(game.done)finish();
+ };
+ get('manage').onclick=openCampaign;
+ get('past').onclick=()=>{if(!sailing)openHistory();};
+ get('reset').onclick=()=>{get('history').close();reset();};
+ get('return').onclick=()=>{get('history').close();if(game.done)finish();};
+ get('history').oncancel=()=>{if(game.done)requestAnimationFrame(finish);};
+ get('finish').oncancel=e=>e.preventDefault();
+ get('retry').onclick=()=>{get('finish').close();reset();};
+ get('continue').onclick=()=>{get('finish').close();openCampaign();};
+ get('rewind').onclick=()=>{get('finish').close();openHistory();};
+ ships.forEach((ship,index)=>ship.onclick=()=>{
+  if(sailing||game.done)return;
+  if(game.orders[index]){announce(vessels[index].name+'已卸粮，下月可再次出航。');return;}
+  announce('');chosen=index;place='';update();
+ });
+ markers.forEach(marker=>marker.onclick=()=>{
+  if(sailing||game.done)return;
+  announce('');place=marker.dataset.place;update();
+ });
+ new ResizeObserver(sizeMap).observe(get('scene'));
+ update();sizeMap();if(game.done)finish();
 })();
 
 </script>
